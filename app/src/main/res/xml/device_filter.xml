@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Gerätefilter: PTP / Still Image – Klasse 6, Unterklasse 1, Protokoll 1.
+  So meldet sich die Lumix-Kamera im Tethering-Modus.
+-->
+<resources>
+    <usb-device
+        class="6"
+        subclass="1"
+        protocol="1" />
+</resources>
