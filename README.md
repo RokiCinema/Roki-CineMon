@@ -169,8 +169,8 @@ Enables or disables the REC button in the user interface.
 
 Allows you to select the app language:
 
-- **ENGLISH**
-- **DEUTSCH**
+- English
+- German
 
 **Save:**
 
