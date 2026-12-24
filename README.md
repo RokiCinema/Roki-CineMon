@@ -6,7 +6,7 @@
       <img src="app/src/main/res/drawable-nodpi/roki_cinema_s5_logo.png" width="160" alt="Roki-CineMon Logo">
     </td>
     <td width="75%" align="center">
-      <img src="screenshots/cinemon-preview.png" width="100%" alt="Roki-CineMon Cinematic Preview">
+      <img src="screenshots/cinemon-preview.JPG" width="100%" alt="Roki-CineMon Cinematic Preview">
     </td>
   </tr>
 </table>
