@@ -44,6 +44,18 @@ The required license and attribution notices are included in the project.
 4. **PDMOVIE-FOCUS** – Motorized focus control.
 5. **SETUP** – Settings and diagnostics.
 
+## Getting Started – Camera Connection
+
+First, open the camera menu and go to **Setup → USB Mode**. Select **PC (Tether)**.
+
+**Important:** Set **USB Power Supply** to **OFF**. This prevents the camera from unnecessarily draining your smartphone's battery.
+
+Then connect the Lumix S5 to your smartphone using a USB-C cable.
+
+When starting the app for the first time, an Android USB permission dialog will appear. Check **"Always use for this USB device"** and tap **OK**.
+
+From then on, Roki-CineMon will automatically open whenever you connect the camera to your smartphone via USB-C.
+
 ## CAMERA – Camera Control
 
 Roki-CineMon provides control over the following camera functions:
@@ -182,6 +194,7 @@ The project can be opened and compiled using Android Studio.
 Linux/macOS:
 
 ```bash
+chmod +x gradlew
 ./gradlew assembleDebug
 ```
 
