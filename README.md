@@ -1,6 +1,15 @@
 
 
-<img src="app/src/main/res/drawable-nodpi/roki_cinema_s5_logo.png" alt="Roki-CineMon Logo" width="220">
+<table>
+  <tr>
+    <td width="25%" align="center">
+      <img src="app/src/main/res/drawable-nodpi/roki_cinema_s5_logo.png" width="160" alt="Roki-CineMon Logo">
+    </td>
+    <td width="75%" align="center">
+      <img src="screenshots/cinemon-preview.png" width="100%" alt="Roki-CineMon Cinematic Preview">
+    </td>
+  </tr>
+</table>
 
 # Roki-CineMon
 
