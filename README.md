@@ -13,7 +13,7 @@
 
 # Roki-CineMon
 
-Roki-CineMon enables direct control of the DC-S5 via USB and displays the camera's LiveView image with various monitoring tools. The app also provides wireless control of the PDMOVIE REMOTE AIR focus motor.
+Roki-CineMon enables direct control of the DC-S5 via USB and displays the camera's LiveView image with various monitoring tools. The app also provides wireless control of the PDMOVIE SMART mini (LiDAR AF) focus motor.
 
 The application combines camera control, cinema monitoring, framing tools and motorized focus control in a single interface.
 
@@ -32,7 +32,7 @@ The project is based on [lumix-monitor by Boris Patloch](https://github.com/Bori
 Additional technical references:
 
 - [libgphoto2](https://github.com/gphoto/libgphoto2) – technical information about the USB/PTP protocol and Panasonic camera communication.
-- [pdmotor by Av32000](https://github.com/Av32000/pdmotor) – technical information about the communication protocol of the PDMOVIE REMOTE AIR.
+- [pdmotor by Av32000](https://github.com/Av32000/pdmotor) – technical information about the communication protocol of the PDMOVIE SMART mini.
 
 The required license and attribution notices are included in the project.
 
@@ -111,9 +111,9 @@ The FRAMING section provides tools for controlling the image composition and dis
 - Desqueeze functions for anamorphic recordings.
 - Image mirroring.
 
-## PDMOVIE-FOCUS – REMOTE AIR
+## PDMOVIE-FOCUS
 
-Roki-CineMon enables wireless control of the PDMOVIE REMOTE AIR focus motor via Bluetooth.
+Roki-CineMon enables wireless control of the PDMOVIE SMART mini focus motor via Bluetooth.
 
 **Focus Wheel:**
 
@@ -210,8 +210,7 @@ gradlew.bat assembleDebug
 - **Version Code:** 204
 - **Platform:** Android
 - **Camera:** DC-S5
-- **Focus Motor:** PDMOVIE REMOTE AIR
-
+- **Focus Motor:** PDMOVIE SMART mini (LiDAR AF)
 ---
 
 **Roki-CineMon – DC-S5 Camera Control, LiveView Monitoring and PDMOVIE Focus Control.**
