@@ -1,6 +1,6 @@
 
 
-<img src="app/src/main/res/drawable-nodpi/roki_cinema_s5_logo.png" alt="Roki-CineMon Logo" width="120">
+<img src="app/src/main/res/drawable-nodpi/roki_cinema_s5_logo.png" alt="Roki-CineMon Logo" width="220">
 
 # Roki-CineMon
 
