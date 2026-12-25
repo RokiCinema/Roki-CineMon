@@ -24,6 +24,8 @@ object PanasonicOperationCode {
     const val SET_DEVICE_PROP_VALUE = 0x9403
     const val GET_CAPTURE_TARGET = 0x940A
     const val INITIATE_CAPTURE = 0x9404
+    // Dedicated Panasonic video-record control (EscapedShark Lumix.swift).
+    const val VIDEO_RECORD = 0x940C
     const val CTRL_LIVEVIEW = 0x9405
     const val LIVEVIEW = 0x9412
     // Panasonic overloads 0x9414: selector 0x12000013 reads recording status;
@@ -41,6 +43,8 @@ object PanasonicParameterCode {
     const val SESSION_ID = 0x00010001
     const val RECORDING_STATUS = 0x12000013
     const val INITIATE_CAPTURE = 0x03000011
+    const val VIDEO_RECORD_START = 0x07000011
+    const val VIDEO_RECORD_STOP = 0x07000012
     const val AUTO_FOCUS = 0x03000024
     const val TOUCH_AF_AIM = 0x03000026
     const val TOUCH_AF_AREA = 0x02000072
