@@ -21,6 +21,7 @@ class PanasonicCameraSession(private val transport: UsbPtpChannel) {
 
     private var standardSessionOpen = false
     private var panasonicSessionOpen = false
+    private var touchAfOriginalArea: Int? = null
 
     val isSessionOpen: Boolean get() = standardSessionOpen || panasonicSessionOpen
 
@@ -193,6 +194,19 @@ class PanasonicCameraSession(private val transport: UsbPtpChannel) {
 
     /** Closes both Panasonic and standard PTP sessions so a relaunch can claim a clean camera state. */
     fun closeCameraSession() {
+        // Restore the camera's original AF-area setting before closing the PTP session.
+        touchAfOriginalArea?.let { original ->
+            try {
+                val current = readRawUnsignedPropertyValue(PanasonicParameterCode.TOUCH_AF_AREA, 2, logResult = false)
+                if (current == PanasonicParameterCode.TOUCH_AF_ALL_POINTS || current == original) {
+                    writePropertyValue(PanasonicParameterCode.TOUCH_AF_AREA, 2, original)
+                    ConnectionDiagnostics.appendDiagnosticEntry("Touch-AF: ursprünglichen AF-Bereich $original wiederhergestellt")
+                }
+            } catch (t: Throwable) {
+                ConnectionDiagnostics.appendDiagnosticEntry("Touch-AF: AF-Bereich konnte nicht wiederhergestellt werden: ${t.message}")
+            }
+            touchAfOriginalArea = null
+        }
         if (panasonicSessionOpen) {
             try {
                 val response = transport.executePtpCommand(
@@ -1062,6 +1076,39 @@ class PanasonicCameraSession(private val transport: UsbPtpChannel) {
             ),
         )
         return response.resCode == ProtocolResultCode.OK
+    }
+
+    /** Positions the camera AF area at the requested LiveView point and triggers one-shot AF. */
+    fun runTouchAutofocus(normX: Float, normY: Float): Boolean {
+        val x = normX.coerceIn(0.02f, 0.98f)
+        val y = normY.coerceIn(0.02f, 0.98f)
+        val focusMode = readRawUnsignedPropertyValue(PanasonicParameterCode.TOUCH_AF_FOCUS_MODE, 2, logResult = false)
+        if (focusMode == PanasonicParameterCode.TOUCH_AF_MANUAL_MODE) {
+            ConnectionDiagnostics.appendDiagnosticEntry("Touch-AF übersprungen: Kamera steht auf manuellem Fokus")
+            return false
+        }
+        val originalArea = readRawUnsignedPropertyValue(PanasonicParameterCode.TOUCH_AF_AREA, 2, logResult = false)
+            ?: return false
+        if (touchAfOriginalArea == null) touchAfOriginalArea = originalArea
+        if (originalArea != PanasonicParameterCode.TOUCH_AF_ALL_POINTS &&
+            !writePropertyValue(PanasonicParameterCode.TOUCH_AF_AREA, 2, PanasonicParameterCode.TOUCH_AF_ALL_POINTS)) {
+            return false
+        }
+        val payload = ByteBuffer.allocate(14).order(ByteOrder.LITTLE_ENDIAN).apply {
+            putInt(PanasonicParameterCode.TOUCH_AF_AIM)
+            putInt(6)
+            putShort((x * 1000f + 0.5f).toInt().coerceIn(20, 980).toShort())
+            putShort((y * 1000f + 0.5f).toInt().coerceIn(20, 980).toShort())
+            putShort(1)
+        }.array()
+        val aim = transport.sendPtpPayload(
+            opcode = PanasonicOperationCode.TOUCH_AF_AIM,
+            parameters = intArrayOf(PanasonicParameterCode.TOUCH_AF_AIM),
+            payload = payload,
+            expected = intArrayOf(ProtocolResultCode.OK, ProtocolResultCode.DEVICE_BUSY),
+        )
+        if (aim.resCode != ProtocolResultCode.OK) return false
+        return runAutofocus()
     }
 
     /** Requests an autofocus operation from the camera. */
