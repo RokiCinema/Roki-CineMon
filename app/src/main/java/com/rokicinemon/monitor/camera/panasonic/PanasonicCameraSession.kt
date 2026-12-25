@@ -1078,6 +1078,22 @@ class PanasonicCameraSession(private val transport: UsbPtpChannel) {
         return response.resCode == ProtocolResultCode.OK
     }
 
+    /** Starts or stops video recording through Panasonic's dedicated PTP REC operation (0x940C). */
+    fun setVideoRecording(recording: Boolean): Boolean {
+        val response = transport.executePtpCommand(
+            opcode = PanasonicOperationCode.VIDEO_RECORD,
+            parameters = intArrayOf(
+                if (recording) PanasonicParameterCode.VIDEO_RECORD_START
+                else PanasonicParameterCode.VIDEO_RECORD_STOP,
+            ),
+            expected = intArrayOf(ProtocolResultCode.OK),
+        )
+        ConnectionDiagnostics.appendDiagnosticEntry(
+            "Video-REC (${if (recording) "START" else "STOP"}, 0x940C) -> ${ProtocolResultCode.labelForCode(response.resCode)}",
+        )
+        return response.resCode == ProtocolResultCode.OK
+    }
+
     /** Positions the camera AF area at the requested LiveView point and triggers one-shot AF. */
     fun runTouchAutofocus(normX: Float, normY: Float): Boolean {
         val x = normX.coerceIn(0.02f, 0.98f)
