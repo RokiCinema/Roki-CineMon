@@ -82,7 +82,9 @@ Long-pressing the shutter speed field opens a separate selection menu directly b
 
 **LiveView:**
 
-Tapping the LiveView image switches between the normal and enlarged views. A two-finger gesture (pinch-to-zoom) can also be used to zoom in and out of the image.
+A single tap on the LiveView image triggers Touch AF when enabled in the SETUP section.
+Double-tapping the LiveView image switches between showing and hiding the on-screen controls.
+A two-finger gesture (pinch-to-zoom) can be used to zoom in and out of the image.
 
 ## CINEMA – Monitoring
 
@@ -175,6 +177,13 @@ Allows you to select the app language:
 **Save:**
 
 Saves the currently selected LiveView resolution setting.
+
+**Touch AF:**
+
+Enables or disables the camera's built-in Touch Autofocus function in the LiveView image. This feature is intended for use with compatible autofocus (AF) lenses and controls the Lumix camera's autofocus directly via USB/PTP.
+When enabled, tapping a position in the LiveView image moves the camera's AF area to that position and triggers autofocus.
+A short visual frame indicates the selected touch position.
+Touch AF does not control the PDMOVIE SMART mini focus motor.
 
 **Diagnostics:**
 
