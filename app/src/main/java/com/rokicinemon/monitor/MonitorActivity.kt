@@ -739,12 +739,12 @@ class MonitorActivity : AppCompatActivity() {
         }
         btnCamRec.isEnabled = false
         val target = !camRecActive
-        usbController.triggerCameraShutter { ok ->
+        usbController.setVideoRecording(target) { ok ->
             btnCamRec.isEnabled = true
             if (ok) {
                 renderRecordingIndicators(target)
             } else {
-                showInfoMessage("Kamera hat den Auslöser nicht angenommen")
+                showInfoMessage("Kamera hat den Video-REC-Befehl nicht angenommen")
             }
         }
     }
