@@ -1065,6 +1065,29 @@ class CameraLinkController(
         }
     }
 
+    /** Sends a touch-position AF request while the preview worker is paused to avoid overlapping PTP transactions. */
+    fun triggerTouchAutofocus(normX: Float, normY: Float, onResult: (Boolean) -> Unit = {}) {
+        val cam = camera
+        if (cam == null) {
+            main.post { onResult(false) }
+            return
+        }
+        scope.launch(Dispatchers.IO) {
+            val activeLoop = loop
+            activeLoop?.pauseStreamAndAwait()
+            val ok = try {
+                cam.runTouchAutofocus(normX, normY)
+            } catch (t: Throwable) {
+                ConnectionDiagnostics.appendDiagnosticEntry("Touch-AF fehlgeschlagen: ${t.javaClass.simpleName}: ${t.message}")
+                false
+            } finally {
+                activeLoop?.resumePreviewAcquisition()
+            }
+            ConnectionDiagnostics.appendDiagnosticEntry("Touch-AF bei x=${"%.3f".format(normX)} y=${"%.3f".format(normY)} -> ${if (ok) "OK" else "abgelehnt"}")
+            main.post { onResult(ok) }
+        }
+    }
+
     /** Triggers the camera shutter or REC operation (PTP 0x9404); the result is delivered on the main thread. */
     fun triggerCameraShutter(onResult: (Boolean) -> Unit) {
         val cam = camera
