@@ -32,6 +32,7 @@ object PanasonicOperationCode {
     const val GET_LIVEVIEW_SETTINGS = 0x9414
     const val SET_LIVEVIEW_SETTINGS = 0x9415
     const val MANUAL_FOCUS_DRIVE = 0x9416
+    const val TOUCH_AF_AIM = 0x9416
     const val LIVEVIEW_IMAGE = 0x9706
 }
 
@@ -41,6 +42,11 @@ object PanasonicParameterCode {
     const val RECORDING_STATUS = 0x12000013
     const val INITIATE_CAPTURE = 0x03000011
     const val AUTO_FOCUS = 0x03000024
+    const val TOUCH_AF_AIM = 0x03000026
+    const val TOUCH_AF_AREA = 0x02000072
+    const val TOUCH_AF_FOCUS_MODE = 0x02000071
+    const val TOUCH_AF_MANUAL_MODE = 3
+    const val TOUCH_AF_ALL_POINTS = 1
     const val LIVEVIEW_START = 0x0d000010
     const val LIVEVIEW_STOP = 0x0d000011
     const val MANUAL_FOCUS_PROP = 0x03010011
