@@ -363,6 +363,13 @@ class MonitorActivity : AppCompatActivity() {
         statusText = findViewById(R.id.statusText)
 
         glSurfaceView = findViewById(R.id.glSurfaceView)
+        glSurfaceView.touchAfEnabled = setupPrefs.getBoolean("touch_af_enabled", false)
+        glSurfaceView.onTouchAfListener = { rawX, rawY, normX, normY ->
+            showTouchAfMarker(rawX, rawY)
+            usbController.triggerTouchAutofocus(normX, normY) { ok ->
+                if (!ok) ConnectionDiagnostics.appendDiagnosticEntry("Touch-AF: Kamera hat den Fokusauftrag nicht bestätigt")
+            }
+        }
         // The False-Color legend is anchored to the real preview bounds, not the full screen.
         glSurfaceView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
@@ -661,6 +668,28 @@ class MonitorActivity : AppCompatActivity() {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         targetWindow.decorView.requestApplyInsets()
+    }
+
+    /** Shows a brief, purely visual indication of the selected LiveView touch point. */
+    private fun showTouchAfMarker(rawX: Float, rawY: Float) {
+        val root = glSurfaceView.parent as? FrameLayout ?: return
+        val markerSize = toPixelUnits(42)
+        val marker = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(android.graphics.Color.TRANSPARENT)
+                setStroke(toPixelUnits(2), 0xFFFFC857.toInt())
+            }
+            elevation = toPixelUnits(12).toFloat()
+            isClickable = false
+        }
+        val left = glSurfaceView.left + rawX.toInt() - markerSize / 2
+        val top = glSurfaceView.top + rawY.toInt() - markerSize / 2
+        root.addView(marker, FrameLayout.LayoutParams(markerSize, markerSize).apply {
+            this.leftMargin = left
+            this.topMargin = top
+        })
+        marker.postDelayed({ (marker.parent as? FrameLayout)?.removeView(marker) }, 650L)
     }
 
     /** Connects the supported touch gestures to the monitor interface. */
@@ -4935,7 +4964,19 @@ class MonitorActivity : AppCompatActivity() {
         setupChips.add(chipRecButton)
         setupChips.add(chipRecFrame)
         setupChips.add(chipLanguage)
-        // DEBUG is directly before SAVE; SAVE remains the final Setup button.
+        // Touch AF is opt-in and remains directly before the final Save button.
+        val touchAfEnabled = setupPrefs.getBoolean("touch_af_enabled", false)
+        val touchAfChip = createControlChip(if (english) "TOUCH AF" else "TOUCH AF", if (touchAfEnabled) "ON" else "OFF")
+        touchAfChip.updateDisplayedValue(if (touchAfEnabled) "ON" else "OFF", touchAfEnabled)
+        touchAfChip.setOnClickListener {
+            val enabled = !setupPrefs.getBoolean("touch_af_enabled", false)
+            setupPrefs.edit().putBoolean("touch_af_enabled", enabled).apply()
+            glSurfaceView.touchAfEnabled = enabled
+            touchAfChip.updateDisplayedValue(if (enabled) "ON" else "OFF", enabled)
+        }
+        setupChips.add(touchAfChip)
+
+        // DEBUG stays before SAVE; SAVE remains the final Setup button.
         val debugChip = createControlChip("DEBUG", if (english) "LIVE LOG" else "LIVE-LOG")
         debugChip.setOnClickListener { showLiveDebugDialog() }
         setupChips.add(debugChip)
