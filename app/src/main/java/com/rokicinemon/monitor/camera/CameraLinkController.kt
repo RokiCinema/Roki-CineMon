@@ -1088,8 +1088,8 @@ class CameraLinkController(
         }
     }
 
-    /** Triggers the camera shutter or REC operation (PTP 0x9404); the result is delivered on the main thread. */
-    fun triggerCameraShutter(onResult: (Boolean) -> Unit) {
+    /** Starts or stops video recording using Panasonic's dedicated PTP REC operation (0x940C). */
+    fun setVideoRecording(recording: Boolean, onResult: (Boolean) -> Unit) {
         val cam = camera
         if (cam == null) {
             main.post { onResult(false) }
@@ -1097,12 +1097,13 @@ class CameraLinkController(
         }
         scope.launch(Dispatchers.IO) {
             val ok = try {
-                cam.captureStillPhoto()
+                cam.setVideoRecording(recording)
             } catch (t: Throwable) {
-                ConnectionDiagnostics.appendDiagnosticEntry("Auslöser/REC-Fehler: ${t.javaClass.simpleName}: ${t.message}")
+                ConnectionDiagnostics.appendDiagnosticEntry(
+                    "Video-REC (${if (recording) "START" else "STOP"})-Fehler: ${t.javaClass.simpleName}: ${t.message}",
+                )
                 false
             }
-            ConnectionDiagnostics.appendDiagnosticEntry("Auslöser/REC (0x9404) -> ${if (ok) "OK" else "abgelehnt"}")
             main.post { onResult(ok) }
         }
     }
