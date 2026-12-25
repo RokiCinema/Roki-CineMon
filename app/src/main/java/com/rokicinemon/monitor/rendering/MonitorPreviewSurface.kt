@@ -10,8 +10,8 @@ import android.view.ScaleGestureDetector
 /**
  * Custom GLSurfaceView managing OpenGL ES 3.0 lifecycle and cinema touch gestures:
  * - 2-finger Pinch-to-Zoom (up to 4.0x) & Pan
- * - Double tap to reset zoom/pan
- * - Single tap to toggle HUD
+ * - Single tap to trigger Touch AF when enabled
+ * - Double tap to toggle HUD visibility
  * - Split-screen wipe drag when active
  */
 class MonitorPreviewSurface @JvmOverloads constructor(
@@ -51,21 +51,22 @@ class MonitorPreviewSurface @JvmOverloads constructor(
             /** Handles a confirmed single-tap gesture on the preview. */
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
                 if (touchAfEnabled) {
-                    val normX = (e.x / width.toFloat()).coerceIn(0.0f, 1.0f)
-                    val normY = (e.y / height.toFloat()).coerceIn(0.0f, 1.0f)
+                    // Invert the same translate-then-scale transform used by the GL renderer,
+                    // so touch AF still targets the visible image point when zoomed and panned.
+                    val viewX = (e.x / width.toFloat()) * 2.0f - 1.0f
+                    val viewY = 1.0f - (e.y / height.toFloat()) * 2.0f
+                    val imageX = ((viewX - renderer.panX) / renderer.zoomScale + 1.0f) * 0.5f
+                    val imageY = (1.0f - (viewY - renderer.panY) / renderer.zoomScale) * 0.5f
+                    val normX = imageX.coerceIn(0.0f, 1.0f)
+                    val normY = imageY.coerceIn(0.0f, 1.0f)
                     onTouchAfListener?.invoke(e.x, e.y, normX, normY)
-                } else {
-                    onSingleTapListener?.invoke()
                 }
                 return true
             }
 
             /** Handles a double-tap gesture on the preview. */
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                renderer.zoomScale = 1.0f
-                renderer.panX = 0.0f
-                renderer.panY = 0.0f
-                requestRender()
+                onSingleTapListener?.invoke()
                 return true
             }
             /** Applies drag movement to the preview position. */
